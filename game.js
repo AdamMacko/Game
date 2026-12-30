@@ -187,6 +187,12 @@ let myName=load(KEY+"-ja")||"",myBet=false,draft="",wake=null;
 const libs={};
 const need=src=>libs[src]??=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{delete libs[src];s.remove();no()};document.head.append(s)});
 const PID=r=>"kar-hra-sk-"+r;
+// STUN stačí na rovnakej Wi‑Fi. Z mobilných dát treba TURN server, prístupy dáva funkcia api/turn.js na Verceli.
+const STUN=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"}];
+let ice=null;
+const iceGet=()=>ice||(ice=Promise.resolve().then(()=>fetch("api/turn")).then(r=>r.ok?r.json():null).catch(()=>null)
+  .then(j=>{const l=Array.isArray(j)?j:j?.iceServers;if(!Array.isArray(l)||!l.length){ice=null;return STUN}NET.turn=true;return [...STUN,...l]}));
+const net=()=>Promise.all([iceGet(),need(PEERJS)]).then(([iceServers])=>({config:{iceServers}}));
 const code=()=>Array.from({length:5},()=>rnd([..."ABCDEFGHJKMNPQRSTUVWXYZ23456789"])).join("");
 const link=()=>location.origin+location.pathname+"#r="+S.room;
 const qr=u=>{if(NET.qu!==u){const q=qrcode(0,"M");q.addData(u);q.make();NET.qs=q.createSvgTag({cellSize:6,margin:3,scalable:true});NET.qu=u}return NET.qs};
@@ -197,10 +203,10 @@ const status=m=>{NET.st=m;show(false)};
 function hostOpen(){
   NET.host=true;NET.cl=false;NET.bye=false;NET.st="Otváram miestnosť…";stay();
   if(!window.qrcode)need(QRJS).then(()=>show(false),()=>{});
-  need(PEERJS).then(()=>{
+  net().then(o=>{
     if(NET.bye||!NET.host)return;
     NET.conn.clear();NET.peer?.destroy();
-    const p=NET.peer=new Peer(PID(S.room)),mine=()=>NET.peer===p&&!p.destroyed;
+    const p=NET.peer=new Peer(PID(S.room),o),mine=()=>NET.peer===p&&!p.destroyed;
     p.on("open",()=>{if(mine())status("")});
     p.on("connection",c=>{c.on("data",d=>{if(mine())hostMsg(c,d)});c.on("close",()=>drop(c));c.on("error",()=>drop(c))});
     p.on("disconnected",()=>setTimeout(()=>{if(mine()&&p.disconnected)p.reconnect()},2000));
@@ -280,10 +286,10 @@ function clientOpen(){
   NET.cl=true;NET.host=false;NET.bye=false;NET.room=S.room;stay();
   NET.tok=load(KEY+"-tok-"+NET.room)||Math.random().toString(36).slice(2)+Date.now().toString(36);save(KEY+"-tok-"+NET.room,NET.tok);
   status("Pripájam sa…");
-  need(PEERJS).then(()=>{
+  net().then(o=>{
     if(NET.bye||!NET.cl)return;
     if(NET.peer&&!NET.peer.destroyed)return NET.peer.open?dial():0;
-    const p=NET.peer=new Peer(),mine=()=>NET.peer===p&&!p.destroyed;
+    const p=NET.peer=new Peer(o),mine=()=>NET.peer===p&&!p.destroyed;
     p.on("open",()=>{if(mine())dial()});
     p.on("disconnected",()=>setTimeout(()=>{if(mine()&&p.disconnected)p.reconnect()},2000));
     p.on("error",e=>{if(!mine())return;
@@ -300,7 +306,7 @@ function dial(){
     if(d.t=="s"){const ch=d.S.ph!==S.ph;S=d.S;NET.st="";show(ch)}
     if(d.t=="no"){netClose();NET.st=d.m;S={ph:"join",mode:"net",room:NET.room};show()}});
   c.on("close",()=>{if(NET.c===c){NET.c=null;lost("Spojenie sa stratilo, pripájam znova…")}});
-  setTimeout(()=>{if(NET.c===c&&!c.open){NET.c=null;c.close();lost("Hostiteľ neodpovedá, skúšam znova…")}},10000);
+  setTimeout(()=>{if(NET.c===c&&!c.open){NET.c=null;c.close();lost(NET.turn?"Hostiteľ neodpovedá, skúšam znova…":"Hostiteľ neodpovedá. Ak je niekto na mobilných dátach, hre chýba TURN server.")}},15000);
 }
 function lost(m){
   if(NET.bye||!NET.cl)return;

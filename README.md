@@ -12,6 +12,7 @@ Hostiteľ ťukne na **Hrať cez mobily**, ukáže sa mu QR kód a päťznakový 
 
 - Funguje to až keď je hra **na webe** (napr. GitHub Pages, Netlify). Otvorená zo súboru v počítači QR nefunguje.
 - Mobily sa spoja priamo cez WebRTC pomocou knižnice PeerJS a jej bezplatného verejného servera. Knižnice sa načítajú z CDN, až keď ich treba, takže hra na jednom mobile ide aj offline.
+- **Mobilné dáta potrebujú TURN server.** Na rovnakej Wi‑Fi to ide aj bez neho. Zadarmo ho dá [Metered](https://dashboard.metered.ca): na Verceli v Settings → Environment Variables nastav `METERED_APP` (názov aplikácie, časť adresy pred `.metered.live`) a `METERED_KEY` (API kľúč), potom znova nasaď. Hre ich odovzdá funkcia `api/turn.js`, takže kľúč nie je vo verejnom kóde.
 - Celá hra beží na hostiteľovom mobile. Keď ho zavrie, na úvodnej obrazovke dá **Pokračovať** a ostatní sa pripoja sami.
 - Kto vypadne, po návrate sa vráti na svoje miesto. Hostiteľ môže zahrať za chýbajúcich alebo uzavrieť hlasovanie bez nich.
 
