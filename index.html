@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8">
+<title>Kar párty hra</title>
+<meta name="claude:search" content="Slovak adult party card game with crude black humour about a village funeral reception. Players fill in a blank with the worst card, vote, bet lives, accuse each other and leave curses when they die. One phone is passed around by 3 to 10 people, or one person plays against bots; players can add their own cards. Dark wine-red look with candles as lives. Similar to Cards Against Humanity, a drinking game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#64102f;--deep:#3f0820;--paper:#fffdf8;--ink:#170a0f;--fire:#ffcf4a;--soft:#f3cdd6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--paper);font:500 17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:620px;margin:auto;padding:18px 16px 48px}
+h1,h2{font-family:"Grenze Gotisch",Georgia,serif;line-height:1.05;margin:0;font-weight:700}
+h1{font-size:52px}h2{font-size:34px;margin-bottom:8px}
+p{margin:0 0 14px}
+button,input{font:700 17px/1.25 "Alegreya Sans",system-ui,sans-serif;min-height:48px;border-radius:8px;border:0;padding:12px 16px}
+button{cursor:pointer;background:var(--deep);color:var(--paper);width:100%;margin-top:10px}
+button.go{background:var(--fire);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--paper);outline-offset:2px}
+input{width:100%;background:var(--paper);color:var(--ink);margin-top:8px}
+.parte{background:var(--ink);color:var(--paper);border-radius:10px;padding:20px 18px;margin:12px 0 16px;box-shadow:inset 0 0 0 5px var(--ink),inset 0 0 0 6px #8b7079;font-size:23px;font-weight:700;line-height:1.25}
+.card{background:var(--paper);color:var(--ink);text-align:left;font-size:18px;box-shadow:0 3px 0 var(--deep)}
+.card.best{background:var(--fire)}.card:disabled{opacity:.6;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin:20px 0;padding:0;list-style:none}
+.who li{display:flex;justify-content:space-between;align-items:center;gap:8px;overflow-wrap:anywhere}
+.who .dead{color:var(--soft);text-decoration:line-through}.who svg{flex:none}
+.note{background:var(--deep);border-radius:8px;padding:14px 16px;margin:14px 0}
+.small{font-size:15px;color:var(--soft)}
+.log{padding-left:20px;margin:0 0 14px}.log li{margin-bottom:6px}
+textarea{width:100%;min-height:170px;border:0;border-radius:8px;padding:12px;background:var(--paper);color:var(--ink);font:500 17px/1.4 "Alegreya Sans",system-ui,sans-serif;margin:6px 0 14px}
+textarea:focus-visible{outline:3px solid var(--fire)}
+label.opt{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer}label.opt input{width:24px;min-height:24px;height:24px;flex:none;margin:0;accent-color:var(--fire)}
+.note button:not(.on){background:#8e1b43}.seg{display:flex;gap:8px}.seg button{margin:6px 0 10px}button.on{background:var(--paper);color:var(--ink)}
+.curse{color:var(--fire);font-size:15px}.time{font:700 90px/1 "Grenze Gotisch",serif;text-align:center;margin:14px 0}
+.qr svg{display:block;width:100%;max-width:300px;height:auto;margin:10px auto;border-radius:10px}
+.card.pick{box-shadow:inset 0 0 0 4px var(--fire),0 3px 0 var(--deep)}
+.art{display:block;width:calc(100% + 32px);margin:-18px -16px 8px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"></main>
+<script src="cards.js"></script>
+<script src="game.js"></script>
+</body></html>
