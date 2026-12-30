@@ -212,6 +212,8 @@ function hostOpen(){
 function on(){return [0,...[...NET.conn].filter(([,c])=>c.open).map(([t])=>S.tok.indexOf(t)).filter(i=>i>0)]}
 function hostMsg(c,d){
   if(!d||typeof d!="object")return;
+  c.seen=Date.now();
+  if(d.t=="p")return c.open&&c.send({t:"p"});
   if(d.t=="join"){
     const tok=String(d.tok||"").slice(0,40),n=String(d.n||"").trim().slice(0,14),no=m=>{c.send({t:"no",m});setTimeout(()=>c.close(),800)};
     if(!tok||tok=="host")return;
@@ -293,8 +295,8 @@ function dial(){
   if(NET.bye||!NET.cl)return;
   NET.c?.close();
   const c=NET.c=NET.peer.connect(PID(NET.room),{reliable:true,serialization:"json"});
-  c.on("open",()=>c.send({t:"join",n:myName.trim(),tok:NET.tok}));
-  c.on("data",d=>{if(NET.c!==c||!d)return;
+  c.on("open",()=>{NET.seen=Date.now();c.send({t:"join",n:myName.trim(),tok:NET.tok})});
+  c.on("data",d=>{if(NET.c!==c||!d)return;NET.seen=Date.now();
     if(d.t=="s"){const ch=d.S.ph!==S.ph;S=d.S;NET.st="";show(ch)}
     if(d.t=="no"){netClose();NET.st=d.m;S={ph:"join",mode:"net",room:NET.room};show()}});
   c.on("close",()=>{if(NET.c===c){NET.c=null;lost("Spojenie sa stratilo, pripájam znova…")}});
@@ -305,6 +307,15 @@ function lost(m){
   status(m);
   clearTimeout(NET.re);NET.re=setTimeout(()=>{if(NET.bye||!NET.cl||NET.c)return;const p=NET.peer;if(!p||p.destroyed)clientOpen();else if(p.disconnected)p.reconnect();else dial()},3000);
 }
+// Kontrola spojenia: pri zmene siete (Wi‑Fi na dáta) WebRTC často mlčky zamrzne a nikto sa to nedozvie.
+// Klient každé 3 s pošle ping a hostiteľ odpovie. Kto 9 až 12 s mlčí, je odpojený a klient sa pripojí nanovo.
+setInterval(()=>{const t=Date.now();
+  if(NET.cl&&NET.c?.open){if(t-NET.seen>9000){const c=NET.c;NET.c=null;c.close();lost("Spojenie sa prerušilo, pripájam znova…")}else try{NET.c.send({t:"p"})}catch(e){}}
+  if(NET.host)NET.conn.forEach(c=>{if(t-(c.seen||t)>12000){drop(c);c.close()}});
+},3000);
+addEventListener("online",()=>{
+  if(NET.cl){const c=NET.c;NET.c=null;c?.close();lost("Sieť sa zmenila, pripájam znova…")}
+  else if(NET.host&&NET.peer?.disconnected)NET.peer.reconnect()});
 function netClose(){NET.bye=true;NET.host=NET.cl=false;clearTimeout(NET.re);NET.conn.clear();NET.c=null;NET.peer?.destroy();NET.peer=null;NET.st="";wake?.release();wake=null}
 function send(a,v){
   if(a=="final"&&!draft.trim()){document.getElementById("nfin")?.focus();return}
